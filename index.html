@@ -4,234 +4,203 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Esprits Fortnite des petits Noobini</title>
+<meta name="claude:search" content="Tracker gratuit des esprits Fortnite de la saison actuelle. On coche les esprits possédés dans deux tableaux (une ligne par esprit, une colonne par variante), sur fond gris foncé avec des cases colorées par variante. La sélection est enregistrée automatiquement dans le navigateur.">
 <meta name="description" content="Coche les esprits Fortnite que tu possèdes. Gratuit, sans compte, sauvegarde automatique.">
-<meta name="theme-color" content="#14111f">
+<meta name="theme-color" content="#1b1c21">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#14111f; --panel:#1e1a2e; --panel2:#2a2440; --text:#f3f0ff; --muted:#a49cc4;
-  --accent:#ffd84a; --ok:#3ddc84; --radius:14px;
+  --bg:#1b1c21; --bg2:#23252c; --line:#30333c; --text:#f2f3f7; --muted:#9aa0ae;
+  --accent:#ffd84a; --ok:#3dff8f;
+  --mythic:#ff4d5e; --legendary:#ffa630; --epic:#b45cff; --rare:#3da5ff;
+  --cell:96px; --gap:10px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-button,input,select{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:20;background:rgba(20,17,31,.94);backdrop-filter:blur(8px);border-bottom:1px solid #2c2645}
-.wrap{max-width:1240px;margin:0 auto;padding:0 14px}
-.top{display:flex;align-items:center;gap:14px;padding:12px 0 8px;flex-wrap:wrap}
-h1{font-size:1.25rem;margin:0;font-weight:800;letter-spacing:.2px}
+html,body{overflow-x:clip;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit}
+.display{font-family:Anton,Impact,"Arial Narrow Bold",sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- en-tête ---- */
+header{position:sticky;top:0;z-index:20;background:rgba(27,28,33,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:16px;padding:14px 16px;flex-wrap:wrap}
+h1{margin:0;font-size:1.7rem;line-height:1;font-weight:400}
 h1 span{color:var(--accent)}
-.progress{flex:1;min-width:220px;display:flex;align-items:center;gap:10px}
-.bar{flex:1;height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ddc84,#ffd84a);transition:width .3s}
-.count{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tools{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 12px}
-.tools input,.tools select,.btn{background:var(--panel);border:1px solid #352e52;border-radius:10px;padding:9px 12px;min-height:40px}
-.tools input{flex:1;min-width:170px}
-.tools select{cursor:pointer}
-.btn{cursor:pointer;font-weight:600}
-.btn:hover{background:var(--panel2)}
-.btn.primary{background:var(--accent);color:#1b1500;border-color:var(--accent)}
-.seasons{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px}
-.chip{background:var(--panel);border:1px solid #352e52;border-radius:99px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:.9rem}
-.chip.on{background:var(--accent);color:#1b1500;border-color:var(--accent)}
-main{padding:16px 0 60px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.card{position:relative;background:var(--panel);border-radius:var(--radius);overflow:hidden;cursor:pointer;
-  border:2px solid transparent;transition:transform .12s,border-color .12s;user-select:none;-webkit-tap-highlight-color:transparent}
-.card:hover{transform:translateY(-2px)}
-.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.art{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;isolation:isolate}
-.art::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55) 0,rgba(255,255,255,.18) 30%,transparent 58%)}
-.art::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--fx,none)}
-.art img{position:relative;z-index:1;width:94%;height:94%;object-fit:contain;
-  filter:brightness(1.06) saturate(1.08) drop-shadow(0 8px 12px rgba(0,0,0,.35));transition:transform .2s}
-.card:hover .art img{transform:scale(1.04)}
-.info{padding:2px 10px 10px;position:relative}
-.name{font-weight:800;font-size:.93rem;line-height:1.2;min-height:2.3em}
-.en{font-size:.74rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.own{margin-top:8px;display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:9px;padding:7px 10px;font-size:.85rem;font-weight:700;color:var(--muted)}
-.box{width:20px;height:20px;border-radius:6px;border:2px solid #6b628d;display:flex;align-items:center;justify-content:center;flex:none}
-.box svg{width:14px;height:14px;opacity:0;stroke:#08210f;stroke-width:3.5;fill:none}
-.card.owned{border-color:var(--ok)}
-.card.owned .own{background:rgba(61,220,132,.16);color:var(--ok)}
-.card.owned .box{background:var(--ok);border-color:var(--ok)}
-.card.owned .box svg{opacity:1}
-.badge{position:absolute;top:8px;left:8px;z-index:2;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;
-  padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.45)}
-/* ---- fonds par variante : lumineux, avec un halo derrière l'esprit ---- */
-.art{background:#3b2f63}
-.v-base.r-rare .art{background:radial-gradient(circle at 50% 45%,#6cc4ff,#2a7fe0 45%,#16408f);
-  --fx:repeating-radial-gradient(circle at 50% 50%,transparent 0 22px,rgba(255,255,255,.06) 22px 24px)}
-.v-base.r-epic .art{background:radial-gradient(circle at 50% 45%,#e09bff,#a84ee6 45%,#55209a);
-  --fx:repeating-radial-gradient(circle at 50% 50%,transparent 0 22px,rgba(255,255,255,.06) 22px 24px)}
-.v-base.r-legendary .art{background:radial-gradient(circle at 50% 45%,#ffd08a,#f0922e 45%,#9a4a10);
-  --fx:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.10) 0 6deg,transparent 6deg 18deg)}
-.v-base.r-mythic .art{background:radial-gradient(circle at 50% 45%,#fff1a8,#f2c53d 45%,#a1730c);
-  --fx:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.14) 0 6deg,transparent 6deg 18deg)}
-.v-gold .art{background:linear-gradient(135deg,#fff3b0 0%,#f6cd4c 22%,#c8901a 45%,#ffe58a 62%,#d9a326 80%,#fff0a0 100%);
-  --fx:repeating-linear-gradient(115deg,transparent 0 26px,rgba(255,255,255,.22) 26px 32px,transparent 32px 60px)}
-.v-quack .art{background:linear-gradient(150deg,#b9a4ff,#e5c4ff 45%,#8f78f0);
-  --fx:radial-gradient(circle at 18% 22%,rgba(255,255,255,.55) 0 7px,transparent 8px),radial-gradient(circle at 82% 30%,rgba(255,255,255,.45) 0 5px,transparent 6px),radial-gradient(circle at 75% 82%,rgba(255,255,255,.5) 0 9px,transparent 10px),radial-gradient(circle at 22% 78%,rgba(255,255,255,.4) 0 4px,transparent 5px)}
-.v-candy .art{background:linear-gradient(165deg,#ff8fb1 0%,#ffb86b 45%,#ffe27a 65%,#7de38a 100%);
-  --fx:radial-gradient(circle at 15% 20%,#fff 0 2px,transparent 3px),radial-gradient(circle at 80% 15%,#ff5fa2 0 3px,transparent 4px),radial-gradient(circle at 88% 70%,#5fd0ff 0 3px,transparent 4px),radial-gradient(circle at 12% 75%,#fff36b 0 3px,transparent 4px),radial-gradient(circle at 55% 90%,#fff 0 2px,transparent 3px),radial-gradient(circle at 40% 10%,#7be07b 0 3px,transparent 4px)}
-.v-galaxy .art{background:radial-gradient(circle at 25% 25%,#ff6ad5 0,transparent 35%),radial-gradient(circle at 80% 75%,#3aa0ff 0,transparent 40%),radial-gradient(circle at 50% 50%,#7b46ff,#2c1172 70%);
-  --fx:radial-gradient(circle at 12% 15%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 30% 70%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 70% 20%,#fff 0 2px,transparent 2.5px),radial-gradient(circle at 88% 45%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 60% 88%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 20% 45%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 92% 90%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 45% 8%,#fff 0 1px,transparent 1.5px)}
-.v-gem .art{background:linear-gradient(135deg,#ffffff,#d7e3ee 40%,#9fb4c8 75%,#e9f1f8);
-  --fx:conic-gradient(from 30deg at 30% 30%,rgba(255,255,255,.5),transparent 25%,rgba(120,150,180,.25) 50%,transparent 75%,rgba(255,255,255,.5)),conic-gradient(from 200deg at 75% 70%,rgba(255,255,255,.4),transparent 30%,rgba(120,150,180,.2) 60%,transparent)}
-.v-holofoil .art{background:linear-gradient(125deg,#8ff5e6 0%,#b9a2ff 25%,#ffa6dc 50%,#ffe98a 75%,#8ff5e6 100%);
-  --fx:repeating-linear-gradient(60deg,transparent 0 18px,rgba(255,255,255,.28) 18px 22px,transparent 22px 40px)}
-.v-cube .art{background:radial-gradient(circle at 50% 45%,#9a6bff,#5a2bb0 55%,#2e1366);
-  --fx:repeating-linear-gradient(0deg,transparent 0 23px,rgba(200,170,255,.22) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(200,170,255,.22) 23px 24px)}
-.v-cheatmaster .art{background:radial-gradient(circle at 50% 45%,#9dffbf,#2fd47e 45%,#0f7a48);
-  --fx:repeating-linear-gradient(90deg,transparent 0 14px,rgba(255,255,255,.10) 14px 16px)}
-.v-hacker .art{background:radial-gradient(circle at 50% 45%,#a8f3ff,#2ec5ec 45%,#0d6c95);
-  --fx:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.10) 5px 6px)}
-.v-reaper .art{background:radial-gradient(circle at 50% 45%,#ff9a8a,#e2403e 45%,#86171d);
-  --fx:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.10) 0 8deg,transparent 8deg 22deg)}
-.v-tricktreat .art{background:linear-gradient(160deg,#ffb35c 0%,#ff7b2e 40%,#9a4be0 100%);
-  --fx:radial-gradient(circle at 15% 20%,rgba(255,255,255,.5) 0 3px,transparent 4px),radial-gradient(circle at 85% 25%,rgba(255,255,255,.4) 0 4px,transparent 5px),radial-gradient(circle at 80% 85%,rgba(255,255,255,.45) 0 3px,transparent 4px)}
-.v-jeweled .art{background:radial-gradient(circle at 50% 45%,#a6fff0,#2fd1b5 45%,#106a83);
-  --fx:radial-gradient(circle at 18% 20%,#fff 0 2px,transparent 3px),radial-gradient(circle at 82% 28%,#fff 0 2.5px,transparent 3.5px),radial-gradient(circle at 78% 82%,#fff 0 2px,transparent 3px),radial-gradient(circle at 20% 80%,#fff 0 1.5px,transparent 2.5px)}
-.v-cursed .art{background:radial-gradient(circle at 50% 45%,#d59bff,#8a3fd0 45%,#3f1470);
-  --fx:radial-gradient(ellipse at 50% 100%,rgba(130,255,150,.35),transparent 55%)}
-.v-specialevent .art{background:linear-gradient(150deg,#7f9bff,#ff7fb6);
-  --fx:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.12) 0 6deg,transparent 6deg 18deg)}
-.v-i .art{background:radial-gradient(circle at 50% 45%,#b5f0ff 0,transparent 40%),conic-gradient(from 200deg at 50% 50%,#6a4bff,#b45cff,#3ccfff,#7affd6,#6a4bff);
-  --fx:radial-gradient(circle at 15% 18%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 85% 22%,#fff 0 2px,transparent 2.5px),radial-gradient(circle at 80% 85%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 18% 82%,#fff 0 1px,transparent 1.5px)}
-/* ---- bas de la carte assorti à l'esprit ---- */
-.card{--deep:#3b2f63;--tone:#cbb8ff;background:var(--deep)}
-.card .info{background:linear-gradient(180deg,var(--deep) 0%,color-mix(in srgb,var(--deep) 62%,#000) 100%);
-  border-top:2px solid color-mix(in srgb,var(--tone) 70%,transparent)}
-.card .name{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.card .en{color:color-mix(in srgb,var(--tone) 75%,#fff)}
-.card .own{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.14)}
-.card .box{border-color:rgba(255,255,255,.75)}
-.card .badge{background:color-mix(in srgb,var(--deep) 80%,#000);color:var(--tone)}
-.v-base.r-rare{--deep:#1d55b4;--tone:#8fd3ff}
-.v-base.r-epic{--deep:#7330bd;--tone:#ecb8ff}
-.v-base.r-legendary{--deep:#b8601a;--tone:#ffd9a0}
-.v-base.r-mythic{--deep:#a87c10;--tone:#fff1a8}
-.v-gold{--deep:#a8780f;--tone:#ffe58a}
-.v-quack{--deep:#6d58cf;--tone:#ecd3ff}
-.v-candy{--deep:#cf5a72;--tone:#ffe27a}
-.v-candy .info{background:linear-gradient(100deg,#d4567c,#de8a3a 55%,#3e9e5a)}
-.v-galaxy{--deep:#3b1a8f;--tone:#ff8ade}
-.v-galaxy .info{background:linear-gradient(100deg,#2c1172,#5b2bc4 55%,#1e4fa8)}
-.v-gem{--deep:#5f7287;--tone:#eef5fb}
-.v-holofoil{--deep:#7b68d6;--tone:#fff3a6}
-.v-holofoil .info{background:linear-gradient(100deg,#2aa79a,#7b68d6 35%,#c4579b 70%,#c99a2a)}
-.v-cube{--deep:#4a2296;--tone:#c3a6ff}
-.v-cheatmaster{--deep:#148350;--tone:#a8ffc8}
-.v-hacker{--deep:#0f7099;--tone:#b5f5ff}
-.v-reaper{--deep:#9e1f25;--tone:#ffa799}
-.v-tricktreat{--deep:#b8541d;--tone:#ffc27a}
-.v-tricktreat .info{background:linear-gradient(100deg,#c65a1c,#7a35b8)}
-.v-jeweled{--deep:#0f7b80;--tone:#b2fff3}
-.v-cursed{--deep:#521c8a;--tone:#95ffa6}
-.v-specialevent{--deep:#5a4fc9;--tone:#ffb3d4}
-.v-specialevent .info{background:linear-gradient(100deg,#4a5fd0,#c9487f)}
-.v-i{--deep:#3a2fb3;--tone:#8affe0}
-.v-i .info{background:linear-gradient(100deg,#3a2fb3,#7a3fd0 45%,#1d8fb8)}
-/* ---- esprit possédé : bien visible sans cacher l'esprit ---- */
-.card.owned{border-color:#3dff8f;box-shadow:0 0 0 2px #3dff8f,0 0 22px 2px rgba(61,255,143,.55)}
-.card.owned::after{content:"";position:absolute;top:8px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;
-  background:#22d36f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat;
-  border:2px solid #fff;box-shadow:0 0 0 3px rgba(34,211,111,.35),0 3px 10px rgba(0,0,0,.4)}
-.card.owned .own{background:linear-gradient(180deg,#5dffa6,#1fc76a);color:#032713;border-color:#bfffd9;
-  box-shadow:0 0 12px rgba(61,255,143,.5);font-weight:900}
-.card.owned .box{background:#fff;border-color:#fff}
-.card.owned .box svg{stroke:#12a456}
-.card.pop{animation:pop .35s ease-out}
-.card.pop .art::after{animation:none}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
-.card.owned .art{box-shadow:inset 0 0 0 1px rgba(61,255,143,.35)}
-.card.owned .art::before{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.6) 0,rgba(180,255,210,.25) 32%,transparent 60%)}
-@media (prefers-reduced-motion:reduce){.card.pop{animation:none}}
-/* ---- fond animé "infinité" façon lobby Fortnite ---- */
-html{background:#2a0b5c}body{background:transparent!important}
-#bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;display:block}
-header{background:rgba(32,8,66,.55)!important;border-bottom:1px solid rgba(255,255,255,.12)!important}
-footer{color:#e6d8ff!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.tools input,.tools select{background:rgba(30,10,60,.7);border-color:rgba(255,255,255,.18)}
-.card{box-shadow:0 8px 24px rgba(20,0,50,.45)}
-/* ---- fenêtre de confirmation pour décocher ---- */
-.ask{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;
-  background:rgba(10,0,30,.6);backdrop-filter:blur(4px)}
+.progress{flex:1;min-width:220px;display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:10px;background:var(--bg2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3dff8f,#ffd84a);transition:width .3s}
+.count{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---- sections / tableaux ---- */
+main{padding:22px 0 60px}
+section{margin-bottom:34px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:0 0 12px}
+.sec-head h2{margin:0;font-size:1.5rem;font-weight:400}
+.sec-head .sub{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.board{max-width:100%;background:linear-gradient(180deg,#24262d,#1f2026);border:1px solid var(--line);border-radius:18px;padding:14px 14px 6px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:var(--gap) 0;margin-left:calc(var(--gap) * -1)}
+th,td{padding:0}
+thead th{padding-bottom:12px}
+.col{display:inline-block;min-width:var(--cell);padding:7px 10px;border-radius:9px;font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:.74rem;letter-spacing:.6px;text-transform:uppercase;text-align:center;color:#15161a;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);white-space:nowrap}
+.rowname{position:sticky;left:0;z-index:2;background:linear-gradient(90deg,#22242a 85%,transparent);padding-right:14px;min-width:170px;text-align:left}
+.rowname div{display:flex;align-items:center;gap:10px;font-size:1.15rem;font-weight:400;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.r-mythic .dot{background:var(--mythic);color:var(--mythic)}
+.r-legendary .dot{background:var(--legendary);color:var(--legendary)}
+.r-epic .dot{background:var(--epic);color:var(--epic)}
+.r-rare .dot{background:var(--rare);color:var(--rare)}
+tbody tr td{border-bottom:1px solid var(--line);padding:10px 0}
+tbody tr:last-child td{border-bottom:0}
+
+/* ---- cases ---- */
+.cell{position:relative;width:var(--cell);height:var(--cell);border-radius:14px;cursor:pointer;display:block;overflow:hidden;
+  background:var(--c,#3a3d46);border:3px solid rgba(255,255,255,.08);-webkit-tap-highlight-color:transparent;
+  transition:transform .12s,box-shadow .2s,border-color .2s;padding:0}
+.cell:hover{transform:translateY(-2px)}
+.cell:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cell img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));transition:opacity .2s,filter .2s}
+.cell::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.45),transparent 62%)}
+/* pas encore possédé : fond neutre, esprit bien visible, petit cadenas */
+.cell:not(.owned){background:linear-gradient(160deg,#4a5062,#33374a)}
+.cell:not(.owned) img{opacity:.75;filter:saturate(.7) drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.cell:not(.owned)::after{content:"";position:absolute;top:4px;right:4px;width:17px;height:17px;border-radius:6px;
+  background:rgba(0,0,0,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/11px no-repeat}
+/* possédé : couleur de la variante + contour doré + coche verte */
+.cell.owned{border-color:#39ff14;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 10px rgba(57,255,20,.75),0 0 22px rgba(57,255,20,.35)}
+.cell.owned::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;
+  background:#39ff14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23053300' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat;
+  box-shadow:0 0 6px #39ff14,0 0 12px rgba(57,255,20,.7)}
+.cell.pop{animation:pop .3s ease-out}
+@keyframes pop{40%{transform:scale(1.08)}}
+.empty{width:var(--cell);height:var(--cell);border-radius:14px;border:2px dashed #3b3e48;display:flex;align-items:center;justify-content:center;color:#4b4f5b;font-weight:800}
+.soon{cursor:default;background:linear-gradient(160deg,#2c4a6e,#1f3350)!important;border-color:rgba(255,255,255,.06)}
+.soon img{opacity:.35!important;filter:grayscale(.4)!important}
+.soon::after{display:none}
+.soon span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:.68rem;font-weight:800;color:#cfe6ff;letter-spacing:.3px}
+.soon:hover{transform:none}
+
+/* couleurs des variantes (cases et étiquettes de colonnes) */
+.k-base{--c:linear-gradient(160deg,#e4e9f2,#aeb7c7)}
+.k-gold{--c:linear-gradient(160deg,#ffe27a,#f0a81c)}
+.k-candy{--c:linear-gradient(160deg,#ffa8c8,#ff5c97)}
+.k-galaxy{--c:linear-gradient(160deg,#c3a4ff,#8a5cff)}
+.k-gem{--c:linear-gradient(160deg,#ffffff,#c9d2e3)}
+.k-holofoil{--c:linear-gradient(160deg,#7ff0d9,#2bbfa0 60%,#7ad0ff)}
+.k-cube{--c:linear-gradient(160deg,#9cff6a,#3bb62c)}
+.k-quack{--c:linear-gradient(160deg,#ffb35c,#ff6a1a)}
+.k-i{--c:linear-gradient(135deg,#7ae8ff,#c58bff 50%,#ff8fcf)}
+.k-specialevent{--c:linear-gradient(160deg,#c9a6ff,#9a6bff)}
+.k-frozen{--c:linear-gradient(160deg,#e8f7ff,#8fc8f0)}
+.col.k-base,.col.k-gold,.col.k-candy,.col.k-galaxy,.col.k-gem,.col.k-holofoil,.col.k-cube,.col.k-quack,.col.k-i,.col.k-specialevent,.col.k-frozen{background:var(--c)}
+.col{color:#000!important}
+
+footer{color:var(--muted);font-size:.8rem;text-align:center;padding:10px 16px 40px;line-height:1.6}
+
+/* fenêtre de confirmation */
+.ask{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
 .ask.open{display:flex}
-.ask-box{width:min(340px,100%);background:linear-gradient(180deg,#3a1677,#1f0b45);border:2px solid rgba(255,255,255,.18);
-  border-radius:18px;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:askin .18s ease-out}
-@keyframes askin{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
-.ask-box img{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-.ask-box h2{margin:6px 0 4px;font-size:1.1rem}
-.ask-box p{margin:0 0 16px;color:#e3d6ff;font-size:.95rem}
+.ask-box{width:min(340px,100%);background:#25272e;border:1px solid #3a3d47;border-radius:18px;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.ask-box img{width:110px;height:110px;object-fit:contain}
+.ask-box h2{margin:6px 0 4px;font-size:1.3rem;font-weight:400}
+.ask-box p{margin:0 0 16px;color:#cfd3dc}
 .ask-row{display:flex;gap:10px}
-.ask-row button{flex:1;min-height:48px;border-radius:12px;border:0;font-weight:800;font-size:1rem;cursor:pointer}
+.ask-row button{flex:1;min-height:48px;border-radius:12px;border:0;font-weight:800;cursor:pointer}
 .ask-no{background:#3dff8f;color:#032713}
-.ask-yes{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)!important}
-.ask-row button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.ask-box{animation:none}}
-.empty{text-align:center;color:var(--muted);padding:60px 10px}
-footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px 14px 40px;line-height:1.6}
-footer a{color:var(--muted)}
-dialog{background:var(--panel);color:var(--text);border:1px solid #3a3358;border-radius:16px;max-width:520px;width:92vw;padding:20px}
-dialog::backdrop{background:rgba(0,0,0,.6)}
-dialog h2{margin:0 0 8px;font-size:1.1rem}
-dialog p{color:var(--muted);font-size:.9rem;margin:6px 0 12px}
-dialog textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text);border:1px solid #3a3358;border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:.85rem;word-break:break-all}
-.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ok);color:#06210f;font-weight:700;
-  padding:10px 16px;border-radius:10px;transition:transform .25s;z-index:50}
+.ask-yes{background:#363944;color:#fff}
+.ask-row button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+@media (max-width:700px){
+  :root{--cell:66px;--gap:7px}
+  h1{font-size:1.15rem;line-height:1.1}
+  .top{gap:10px;padding:10px 16px}
+  .progress{min-width:100%}
+  .board{padding:10px 8px 4px;border-radius:14px}
+  .rowname{min-width:96px;padding-right:8px}
+  .rowname div{font-size:.95rem;gap:7px}
+  .col{min-width:var(--cell);font-size:.66rem;padding:5px 4px;text-align:center}
+  .cell{border-radius:11px;border-width:2px}
+  .cell.owned::after{width:14px;height:14px;background-size:9px}
+  .cell:not(.owned)::after{width:14px;height:14px;background-size:9px}
+  .soon span{font-size:.55rem}
+}
+
+/* étiquettes sous les cases et compteur par ligne (visibles sur téléphone) */
+.lbl{display:none}
+.rc{display:none}
+
+/* ---- bouton + fenêtre "Mon image" ---- */
+.shot-btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:900;font-size:.9rem;cursor:pointer;
+  background:#39ff14;color:#062a00;box-shadow:0 0 14px rgba(57,255,20,.45);white-space:nowrap}
+.shot-btn:hover{filter:brightness(1.08)}
+.shot-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.shot{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
+.shot.open{display:flex}
+.shot-box{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;background:#25272e;border:1px solid #3a3d47;border-radius:18px;padding:16px}
+.shot-box h2{margin:0;font-size:1.3rem;font-weight:400}
+.shot-img{flex:1;min-height:0;overflow:auto;border-radius:12px;background:#1b1c21;border:1px solid #3a3d47}
+.shot-img img{display:block;width:100%;height:auto}
+.shot-hint{margin:0;color:#b9bec9;font-size:.85rem}
+.shot-row{display:flex;gap:10px;flex-wrap:wrap}
+.shot-row button{flex:1;min-width:140px;min-height:46px;border-radius:12px;border:0;font-weight:800;cursor:pointer;background:#363944;color:#fff}
+.shot-row .main{background:#39ff14;color:#062a00}
+.shot-row button[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);z-index:120;background:#39ff14;color:#062a00;font-weight:800;padding:11px 18px;border-radius:12px;transition:transform .25s}
 .toast.show{transform:translateX(-50%) translateY(0)}
-@media (max-width:520px){
-  .grid{grid-template-columns:repeat(2,1fr);gap:9px}
-  h1{font-size:1.1rem}
-  .name{font-size:.86rem}
+@media (max-width:700px){ .shot-btn{width:100%} }
+
+/* ======== VERSION TÉLÉPHONE ======== */
+@media (max-width:700px){
+  :root{--cell:auto}
+  .board{overflow:visible;padding:4px 10px 6px}
+  table,thead,tbody{display:block;margin:0}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;padding:12px 0 14px;border-bottom:1px solid var(--line)}
+  tbody tr:last-child{border-bottom:0}
+  tbody tr td{border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+  tbody tr td.none{display:none}
+  .cell::before{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.4),transparent 65%)}
+  .rowname{position:static;grid-column:1/-1;background:none;min-width:0;padding:0 0 2px}
+  .rowname div{font-size:1.2rem;width:100%}
+  .rc{display:inline-block;margin-left:auto;font-family:Inter,system-ui,sans-serif;font-style:normal;font-size:.8rem;font-weight:800;
+    color:var(--muted);background:var(--bg2);border:1px solid var(--line);padding:3px 9px;border-radius:99px}
+  .rc.full{color:#062a14;background:#3dff8f;border-color:#3dff8f}
+  .cell{width:100%;height:auto;aspect-ratio:1/1;border-radius:13px;border-width:2px}
+  .lbl{display:block;width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap;padding:3px 1px!important;font-family:Inter,system-ui,sans-serif;font-size:clamp(.5rem,2.6vw,.62rem);font-weight:900;letter-spacing:0;text-transform:uppercase;color:#15161a;background:var(--c);
+    border-radius:6px;padding:3px 2px;text-align:center;line-height:1.1;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+  .lbl{color:#000!important}
+  .cell.owned::after{width:14px;height:14px;background-size:9px;top:3px;right:3px}
+  .cell:not(.owned)::after{width:14px;height:14px;background-size:9px;top:3px;right:3px}
+  .soon span{font-size:.6rem}
+  section{margin-bottom:26px}
+  .sec-head h2{font-size:1.35rem}
 }
 </style>
 </head>
 <body>
-<canvas id="bg" aria-hidden="true"></canvas>
 <header>
-  <div class="wrap">
-    <div class="top">
-      <h1>Esprits <span>Fortnite</span> des petits Noobini</h1>
-      <div class="progress" title="Esprits possédés dans la vue actuelle">
-        <div class="bar"><i id="barFill"></i></div>
-        <div class="count" id="count">0 / 0</div>
-      </div>
-    </div>
-    <div class="tools">
-      <input id="q" type="search" placeholder="Rechercher (ex : eau, doré, Nox…)" autocomplete="off">
-      <select id="variant" aria-label="Variante"></select>
-      <select id="show" aria-label="Afficher">
-        <option value="all">Tous</option>
-        <option value="owned">Possédés</option>
-        <option value="missing">Manquants</option>
-      </select>
-      <select id="sort" aria-label="Tri">
-        <option value="site">Ordre du site</option>
-        <option value="name">Nom (A → Z)</option>
-        <option value="ownedFirst">Possédés d'abord</option>
-      </select>
-    </div>
+  <div class="wrap top">
+    <h1 class="display">Esprits <span>Fortnite</span> des petits Noobini</h1>
+    <div class="progress"><div class="bar"><i id="barFill"></i></div><div class="count" id="count">0 / 0</div></div>
+    <button type="button" class="shot-btn" id="shotBtn">📸 Mon image</button>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>Aucun esprit ne correspond à ta recherche.</div>
-</main>
+<main class="wrap" id="main"></main>
 
-<footer class="wrap">
+<footer>
   Clique sur un esprit pour le cocher. Tout est enregistré automatiquement : quand tu reviens, tes esprits sont toujours cochés.<br>
   Aucun compte, rien à installer. Site fait par et pour la commu, gratuit. Images : © Epic Games. Non affilié à Epic Games.
 </footer>
 
-
 <div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="askTitle">
   <div class="ask-box">
     <img id="askImg" alt="">
-    <h2 id="askTitle">Décocher cet esprit ?</h2>
+    <h2 id="askTitle" class="display">Décocher cet esprit ?</h2>
     <p id="askName"></p>
     <div class="ask-row">
       <button type="button" class="ask-no" id="askNo">Non, je l'ai</button>
@@ -239,16 +208,30 @@ dialog textarea{width:100%;min-height:90px;background:var(--bg);color:var(--text
     </div>
   </div>
 </div>
+
+<div class="shot" id="shot" role="dialog" aria-modal="true" aria-labelledby="shotTitle">
+  <div class="shot-box">
+    <h2 id="shotTitle" class="display">Ma collection</h2>
+    <div class="shot-img"><img id="shotImg" alt="Image de ma collection d'esprits"></div>
+    <p class="shot-hint" id="shotHint">Tu peux aussi appuyer longuement sur l'image (ou clic droit) pour l'enregistrer.</p>
+    <div class="shot-row">
+      <button type="button" class="main" id="shotSave">📲 Enregistrer dans mes photos</button>
+      <button type="button" class="main" id="shotCopy">📋 Copier l'image</button>
+      <button type="button" id="shotDl">💾 Télécharger</button>
+      <button type="button" id="shotClose">Fermer</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 <script>
 /* =====================================================================
-   LISTE DES ESPRITS DE LA SAISON ACTUELLE (ordre identique à fortnite.gg/sprites)
-   Format : [id, nom FR, nom EN, famille, rareté, variante, saison, image]
-   -> Pour corriger un nom français, modifie juste le 2e champ.
+   LISTE DES ESPRITS — [id, nom FR, nom EN, famille, rareté, variante, saison, image]
+   ⚠️ Ne jamais changer un id : c'est lui qui garde la sauvegarde des gens.
    ===================================================================== */
 const ESPRITS = [
   [1, "Esprit de l'eau", "Water", "Water", "rare", "base", 41, "T_Icon_BR_Creature_Sprite_Water_Unvault_Ch7S3_ui_L.webp"],
   [4, "Esprit de l'eau doré", "Gold Water", "Water", "special", "gold", 41, "T_Icon_BR_Creature_Sprite_Water_Gold_ui_L.webp"],
-  [84, "Esprit de l'eau Quack", "Quack Water", "Water", "special", "quack", 41, "T_Icon_BR_Creature_Sprite_Water_Quack_ui_L.webp"],
+  [84, "Esprit de l'eau canardesque", "Quack Water", "Water", "special", "quack", 41, "T_Icon_BR_Creature_Sprite_Water_Quack_ui_L.webp"],
   [2, "Esprit de l'eau gélifié", "Gummy Water", "Water", "special", "candy", 41, "T_Icon_BR_Creature_Sprite_Water_Candy_ui_L.webp"],
   [3, "Esprit de l'eau galactique", "Galaxy Water", "Water", "special", "galaxy", 41, "T_Icon_BR_Creature_Sprite_Water_Galaxy_ui_L.webp"],
   [76, "Esprit de l'eau gemme", "Gem Water", "Water", "special", "gem", 41, "T_Icon_BR_Creature_Sprite_Water_Gem_ui_L.webp"],
@@ -260,7 +243,7 @@ const ESPRITS = [
   [48, "Esprit fantôme iridescent", "Holofoil Ghost", "Ghost", "special", "holofoil", 41, "T_Icon_BR_Creature_Sprite_Ghost_Holo_L.webp"],
   [33, "Esprit du point zéro", "Zero Point", "Zero Point", "mythic", "base", 41, "T_Icon_BR_Creature_Sprite_ZeroPoint_ui_L.webp"],
   [36, "Esprit du point zéro doré", "Gold Zero Point", "Zero Point", "special", "gold", 41, "T_Icon_BR_Creature_Sprite_ZeroPoint_Gold_ui_L.webp"],
-  [113, "Esprit du point zéro Quack", "Quack Zero Point", "Zero Point", "special", "quack", 41, "T_Icon_BR_Creature_Sprite_ZeroPoint_Quack_ui_L.webp"],
+  [113, "Esprit du point zéro canardesque", "Quack Zero Point", "Zero Point", "special", "quack", 41, "T_Icon_BR_Creature_Sprite_ZeroPoint_Quack_ui_L.webp"],
   [34, "Esprit du point zéro gélifié", "Gummy Zero Point", "Zero Point", "special", "candy", 41, "T_Icon_BR_Creature_Sprite_ZeroPoint_Candy_ui_L.webp"],
   [35, "Esprit du point zéro galactique", "Galaxy Zero Point", "Zero Point", "special", "galaxy", 41, "T_Icon_BR_Creature_Sprite_ZeroPoint_Galaxy_ui_L.webp"],
   [112, "Esprit du point zéro Cube", "Cube Zero Point", "Zero Point", "special", "cube", 41, "T_Icon_BR_Creature_Sprite_ZeroPoint_Cube_ui_L.webp"],
@@ -287,10 +270,11 @@ const ESPRITS = [
   [159, "Peeky Peely galactique", "Galaxy Peeky Peely", "Peeky Peely", "special", "galaxy", 41, "T_Icon_BR_Creature_Sprite_Peely_Galaxy_ui_L.webp"],
   [160, "Peeky Peely iridescent", "Holofoil Peeky Peely", "Peeky Peely", "special", "holofoil", 41, "T_Icon_BR_Creature_Sprite_Peely_Holofoil_ui_L.webp"],
   [345, "Nox", "Nox", "Nox", "legendary", "base", 44, "T_Icon_BR_Creature_Sprite_Nox_L.webp"],
+  [367, "Nox gelé", "Frozen Nox", "Nox", "special", "frozen", 44, "T_Icon_BR_Creature_Sprite_Nox_Frozen_L.webp"],
   [358, "Nox (Requiem)", "Nox (Out of Time)", "Nox", "special", "specialevent", 44, "T_Icon_BR_Creature_Sprite_Nox_Special_L.webp"],
   [346, "Nox de l'infinité", "Infinite Nox", "Nox", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Nox_Infinite_L.webp"],
-  [348, "Specks", "Specks", "Specks", "rare", "base", 44, "T_Icon_BR_Creature_Sprite_Owl_L.webp"],
-  [349, "Specks de l'infinité", "Infinite Specks", "Specks", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Owl_Infinite_L.webp"],
+  [348, "Miss Malice", "Specks", "Specks", "rare", "base", 44, "T_Icon_BR_Creature_Sprite_Owl_L.webp"],
+  [349, "Miss Malice de l'infinité", "Infinite Specks", "Specks", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Owl_Infinite_L.webp"],
   [343, "Dr Bobo", "Stitchup", "Stitchup", "rare", "base", 44, "T_Icon_BR_Creature_Sprite_Dr_L.webp"],
   [344, "Dr Bobo de l'infinité", "Infinite Stitchup", "Stitchup", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Dr_Infinite_L.webp"],
   [350, "Mécanou", "Fixem", "Fixem", "rare", "base", 44, "T_Icon_BR_Creature_Sprite_Motorhead_L.webp"],
@@ -301,230 +285,299 @@ const ESPRITS = [
   [356, "Mehdival de l'infinité", "Infinite Maddival", "Maddival", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Knight_Infinite_L.webp"],
   [359, "Durrr", "Durrry", "Durrry", "epic", "base", 44, "T_Icon_BR_Creature_Sprite_Durr_L.webp"],
   [360, "Durrr de l'infinité", "Infinite Durrry", "Durrry", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Durr_Infinite_L.webp"],
-  [357, "Cammo", "Cammo", "Cammo", "legendary", "base", 44, "T_Icon_BR_Creature_Sprite_Commando_L.webp"],
-  [347, "Cammo de l'infinité", "Infinite Cammo", "Cammo", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Commando_Infinite_L.webp"],
-  [340, "Dirk", "Dirk", "Dirk", "legendary", "base", 44, "T_Icon_BR_Creature_Sprite_Assassin_L.webp"],
-  [341, "Dirk de l'infinité", "Infinite Dirk", "Dirk", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Assassin_Infinite_L.webp"],
-  [354, "Fin", "Fin", "Fin", "mythic", "base", 44, "T_Icon_BR_Creature_Sprite_Infinity_L.webp"],
-  [355, "Fin de l'infinité", "Infinite Fin", "Fin", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Infinity_Infinite_L.webp"]
+  [357, "Arty", "Cammo", "Cammo", "legendary", "base", 44, "T_Icon_BR_Creature_Sprite_Commando_L.webp"],
+  [347, "Arty de l'infinité", "Infinite Cammo", "Cammo", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Commando_Infinite_L.webp"],
+  [340, "Roublarde", "Dirk", "Dirk", "legendary", "base", 44, "T_Icon_BR_Creature_Sprite_Assassin_L.webp"],
+  [341, "Roublarde de l'infinité", "Infinite Dirk", "Dirk", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Assassin_Infinite_L.webp"],
+  [354, "Finny", "Fin", "Fin", "mythic", "base", 44, "T_Icon_BR_Creature_Sprite_Infinity_L.webp"],
+  [355, "Finny de l'infinité", "Infinite Fin", "Fin", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Infinity_Infinite_L.webp"],
+  [362, "Pepp", "Pepp", "Pepp", "rare", "base", 44, "T_Icon_BR_Creature_Sprite_Habanero_L.webp"],
+  [363, "Pepp de l'infinité", "Infinite Pepp", "Pepp", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Habanero_Infinite_L.webp"],
+  [373, "Chiri", "Chiri", "Chiri", "epic", "base", 44, "T_Icon_BR_Creature_Sprite_Cheer_L.webp"],
+  [374, "Chiri de l'infinité", "Infinite Chiri", "Chiri", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Cheer_Infinite_L.webp"],
+  [378, "Nieves", "Snowbud", "Snowbud", "legendary", "base", 44, "T_Icon_BR_Creature_Sprite_Snowman_L.webp"],
+  [379, "Nieves de l'infinité", "Infinite Snowbud", "Snowbud", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Snowman_Infinite_L.webp"],
+  [364, "Glitch", "Glitch", "Glitch", "mythic", "base", 44, "T_Icon_BR_Creature_Sprite_Glitch_L.webp"],
+  [365, "Glitch de l'infinité", "Infinite Glitch", "Glitch", "special", "i", 44, "T_Icon_BR_Creature_Sprite_Glitch_Infinite_L.webp"]
 ];
 
-/* Esprits de la saison actuelle (vue "Actuelle" de fortnite.gg) */
-const ACTUELS = new Set([1,4,84,2,3,76,43,17,20,18,19,48,33,36,113,34,35,112,82,111,67,71,68,69,70,74,42,72,75,77,53,56,54,55,57,156,157,158,159,160,345,358,346,348,349,343,344,350,351,352,353,342,356,359,360,357,347,340,341,354,355]);
-
-const SAISONS = [
-  {id:"current", label:"Saison actuelle"},
-  {id:"all", label:"Toutes"},
-  {id:41, label:"C7 S3"},
-  {id:42, label:"C7 S4"},
-  {id:43, label:"Mini-saison"},
-  {id:44, label:"∞ S1"}
+/* Esprits annoncés mais pas encore sortis (affichés avec un cadenas, non cliquables) */
+const BIENTOT = [
+  ["Specks", "frozen", "T_Icon_BR_Creature_Sprite_Owl_Frozen_L.webp", "24 déc."],
+  ["Stitchup", "frozen", "T_Icon_BR_Creature_Sprite_Dr_Frozen_L.webp", "24 déc."],
+  ["Fixem", "frozen", "T_Icon_BR_Creature_Sprite_Motorhead_Frozen_L.webp", "24 déc."],
+  ["Burdie", "frozen", "T_Icon_BR_Creature_Sprite_Burdee_Frozen_L.webp", "24 déc."],
+  ["Maddival", "frozen", "T_Icon_BR_Creature_Sprite_Knight_Frozen_L.webp", "24 déc."],
+  ["Durrry", "frozen", "T_Icon_BR_Creature_Sprite_Durr_Frozen_L.webp", "24 déc."],
+  ["Cammo", "frozen", "T_Icon_BR_Creature_Sprite_Commando_Frozen_L.webp", "24 déc."],
+  ["Dirk", "frozen", "T_Icon_BR_Creature_Sprite_Assassin_Frozen_L.webp", "24 déc."],
+  ["Fin", "frozen", "T_Icon_BR_Creature_Sprite_Infinity_Frozen_L.webp", "24 déc."],
+  ["Pepp", "frozen", "T_Icon_BR_Creature_Sprite_Habanero_Frozen_L.webp", "24 déc."],
+  ["Chiri", "frozen", "T_Icon_BR_Creature_Sprite_Cheer_Frozen_L.webp", "24 déc."],
+  ["Snowbud", "frozen", "T_Icon_BR_Creature_Sprite_Snowman_Frozen_L.webp", "24 déc."],
+  ["Glitch", "frozen", "T_Icon_BR_Creature_Sprite_Glitch_Frozen_L.webp", "24 déc."]
 ];
-const VARIANTES = {
-  base:"De base", gold:"Doré", candy:"Gélifié", galaxy:"Galactique", gem:"Gemme", holofoil:"Iridescent",
-  quack:"Quack", cube:"Cube", i:"Infinité", cheatmaster:"Roi de la triche", hacker:"Pirate des butins",
-  reaper:"Chasseur de primes", tricktreat:"Un bonbon ou un sort", jeweled:"Fortune", cursed:"Maudit",
-  specialevent:"Événement spécial"
+
+/* Noms affichés pour chaque famille + ordre des lignes dans chaque tableau */
+const FAMILLES = {
+  "Zero Point":"Point zéro","Peeky Peely":"Peeky Peely","Seven":"Sept","Ghost":"Fantôme","Aura":"Aura","Water":"Eau","Air":"Vent",
+  "Fin":"Finny","Glitch":"Glitch","Nox":"Nox","Cammo":"Arty","Dirk":"Roublarde","Snowbud":"Nieves",
+  "Burdie":"Burdies","Maddival":"Mehdival","Durrry":"Durrr","Chiri":"Chiri",
+  "Specks":"Miss Malice","Stitchup":"Dr Bobo","Fixem":"Mécanou","Pepp":"Pepp"
 };
-const RARETES = {rare:"Rare", epic:"Épique", legendary:"Légendaire", mythic:"Mythique", special:"Spécial"};
-const IMG_LOCAL = ""; // images à côté de index.html
+const SECTIONS = [
+  { titre:"Nouveaux esprits",
+    colonnes:[["base","Normal"],["i","Infinité"],["specialevent","Requiem"],["frozen","Gelé"]],
+    lignes:["Fin","Glitch","Nox","Cammo","Dirk","Snowbud","Burdie","Maddival","Durrry","Chiri","Specks","Stitchup","Fixem","Pepp"] },
+  { titre:"Esprits de retour",
+    colonnes:[["base","Normal"],["gold","Or"],["candy","Gélifié"],["galaxy","Galaxie"],["gem","Gemme"],["holofoil","Iridescent"],["cube","Cube"],["quack","Canardesque"]],
+    lignes:["Zero Point","Peeky Peely","Seven","Ghost","Aura","Water","Air"] }
+];
+const IMG_LOCAL = "";   // images à côté de index.html
 const IMG_BASE = "https://fortnite.gg/img/x/sprites/icons/"; // secours si une image manque
-const STORE_KEY = "esprits-fortnite-possedes-v1";
-const PREF_KEY = "esprits-fortnite-prefs-v1";
+const STORE_KEY = "esprits-fortnite-possedes-v1"; // ⚠️ ne pas renommer : sinon les sauvegardes sont perdues
 
-/* ---------- sauvegarde locale (chaque appareil / navigateur a la sienne) ---------- */
-function load(key, fallback){
-  try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; }
-}
-function save(key, value){
-  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
-}
+/* ---------- sauvegarde locale ---------- */
+function load(key, fallback){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function save(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){} }
 const owned = new Set(load(STORE_KEY, []));
-const prefs = Object.assign({variant:"all", show:"all", sort:"site"}, load(PREF_KEY, {}));
-prefs.season = "all"; // une seule saison affichée
 function persist(){ save(STORE_KEY, [...owned]); }
-// demande au navigateur de ne pas effacer les données (utile sur iPhone/Android)
-if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(()=>{}); }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 
-/* ---------- éléments ---------- */
 const $ = id => document.getElementById(id);
-const grid = $("grid"), q = $("q"), selVariant = $("variant"), selShow = $("show"), selSort = $("sort");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byKey = new Map(ESPRITS.map(e => [e[3]+"|"+e[5], e]));
+const soonKey = new Map(BIENTOT.map(e => [e[0]+"|"+e[1], e]));
+const rarity = fam => (ESPRITS.find(e => e[3]===fam && e[5]==="base") || [])[4] || "rare";
+const imgTag = (file, alt) => `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(alt)}" src="${IMG_LOCAL + file}" onerror="this.onerror=null;this.src=IMG_BASE+'${file}'">`;
 
-// menu variantes
-selVariant.innerHTML = '<option value="all">Toutes les variantes</option>' +
-  Object.entries(VARIANTES).filter(([k])=>ESPRITS.some(e=>e[5]===k)).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
-if (![...selVariant.options].some(o=>o.value===prefs.variant)) prefs.variant = "all";
-selVariant.value = prefs.variant; selShow.value = prefs.show; selSort.value = prefs.sort;
-[selVariant, selShow, selSort].forEach(el=>el.onchange = ()=>{
-  prefs.variant = selVariant.value; prefs.show = selShow.value; prefs.sort = selSort.value;
-  save(PREF_KEY, prefs); render();
-});
-q.oninput = render;
+/* ---------- construction des tableaux ---------- */
+const cells = new Map();
+$("main").innerHTML = SECTIONS.map((sec, si) => {
+  const cols = sec.colonnes.filter(([k]) => sec.lignes.some(f => byKey.has(f+"|"+k) || soonKey.has(f+"|"+k)));
+  return `<section>
+    <div class="sec-head"><h2 class="display">${esc(sec.titre)}</h2><span class="sub" id="sub${si}"></span></div>
+    <div class="board"><table>
+      <thead><tr><th class="rowname"></th>${cols.map(([k,l]) => `<th><span class="col k-${k}">${esc(l)}</span></th>`).join("")}</tr></thead>
+      <tbody>${sec.lignes.map(f => `<tr class="r-${rarity(f)}">
+        <th class="rowname"><div class="display"><span class="dot"></span>${esc(FAMILLES[f]||f)}<span class="rc" data-fam="${esc(f)}"></span></div></th>
+        ${cols.map(([k,l]) => {
+          const e = byKey.get(f+"|"+k);
+          if (e) return `<td data-k="${k}"><button type="button" class="cell k-${k}" data-id="${e[0]}" data-sec="${si}" data-fam="${esc(f)}" title="${esc(e[1])}" aria-label="${esc(e[1])}">${imgTag(e[7], e[1])}</button><small class="lbl k-${k}">${esc(l)}</small></td>`;
+          const s = soonKey.get(f+"|"+k);
+          if (s) return `<td data-k="${k}"><div class="cell soon k-${k}" title="Pas encore sorti">${imgTag(s[2], "")}<span>${esc(s[3])}</span></div><small class="lbl k-${k}">${esc(l)}</small></td>`;
+          return `<td class="none"><div class="empty">—</div></td>`;
+        }).join("")}
+      </tr>`).join("")}</tbody>
+    </table></div>
+  </section>`;
+}).join("");
 
-/* ---------- construction des cartes (une seule fois) ---------- */
-const checkSvg = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-const cards = new Map();
-ESPRITS.forEach(([id, fr, en, fam, rar, variant, season, img], index)=>{
-  const c = document.createElement("div");
-  c.className = `card v-${variant} r-${rar}`;
-  c.tabIndex = 0; c.setAttribute("role","checkbox");
-  c.innerHTML = `
-    <span class="badge">${variant === "base" ? RARETES[rar] : VARIANTES[variant]}</span>
-    <div class="art"><img loading="lazy" referrerpolicy="no-referrer" alt="${fr}" src="${IMG_LOCAL + img}" onerror="this.onerror=null;this.src=IMG_BASE+'${img}'"></div>
-    <div class="info">
-      <div class="name">${fr}</div>
-      <div class="en">${en}</div>
-      <div class="own"><span class="box">${checkSvg}</span><span class="lbl">Possédé</span></div>
-    </div>`;
-  const toggle = ()=>{
-    if (owned.has(id)) { askUncheck(id, fr, c); return; } // on demande avant de décocher
-    owned.add(id);
-    persist(); paint(c, id); updateCount();
-    if (owned.has(id)) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
-    if (prefs.show !== "all" || prefs.sort === "ownedFirst") render();
-  };
-  c.onclick = toggle;
-  c.onkeydown = e=>{ if (e.key === " " || e.key === "Enter"){ e.preventDefault(); toggle(); } };
-  const search = (fr + " " + en + " " + (VARIANTES[variant]||"")).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-  cards.set(id, {el:c, id, fr, variant, season, index, search});
-  paint(c, id);
-});
-function paint(el, id){
-  const has = owned.has(id);
-  el.classList.toggle("owned", has);
-  el.setAttribute("aria-checked", has);
-  el.querySelector(".lbl").textContent = has ? "Je l'ai !" : "Possédé";
-}
-
-/* ---------- filtres + affichage ---------- */
-let visible = [];
-function render(){
-  const term = q.value.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
-  visible = [...cards.values()].filter(x=>{
-    if (prefs.season === "current" && !ACTUELS.has(x.id)) return false;
-    if (prefs.season !== "current" && prefs.season !== "all" && String(x.season) !== prefs.season) return false;
-    if (prefs.variant !== "all" && x.variant !== prefs.variant) return false;
-    if (prefs.show === "owned" && !owned.has(x.id)) return false;
-    if (prefs.show === "missing" && owned.has(x.id)) return false;
-    if (term && !term.split(/\s+/).every(t=>x.search.includes(t))) return false;
-    return true;
+document.querySelectorAll(".cell[data-id]").forEach(el => {
+  const id = +el.dataset.id;
+  cells.set(id, el);
+  paint(el, id);
+  el.addEventListener("click", () => {
+    if (owned.has(id)) { askUncheck(id, el); return; }
+    owned.add(id); persist(); paint(el, id); updateCount();
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
   });
-  if (prefs.sort === "name") visible.sort((a,b)=>a.fr.localeCompare(b.fr,"fr"));
-  else if (prefs.sort === "ownedFirst") visible.sort((a,b)=>(owned.has(b.id)-owned.has(a.id)) || a.index-b.index);
-  else visible.sort((a,b)=>a.index-b.index);
-  const frag = document.createDocumentFragment();
-  visible.forEach(x=>frag.appendChild(x.el));
-  grid.replaceChildren(frag);
-  $("empty").hidden = visible.length > 0;
-  updateCount();
-}
+});
+function paint(el, id){ const has = owned.has(id); el.classList.toggle("owned", has); el.setAttribute("aria-pressed", has); }
+
+/* ---------- compteurs ---------- */
 function updateCount(){
-  // progression sur la saison/variante choisie (sans tenir compte du filtre Possédés/Manquants ni de la recherche)
-  const pool = [...cards.values()].filter(x=>{
-    if (prefs.season === "current" && !ACTUELS.has(x.id)) return false;
-    if (prefs.season !== "current" && prefs.season !== "all" && String(x.season) !== prefs.season) return false;
-    if (prefs.variant !== "all" && x.variant !== prefs.variant) return false;
-    return true;
+  const all = [...cells.keys()];
+  const n = all.filter(id => owned.has(id)).length;
+  $("count").textContent = `${n} / ${all.length}`;
+  $("barFill").style.width = (all.length ? n/all.length*100 : 0) + "%";
+  document.querySelectorAll(".rc").forEach(rc => {
+    const ids = [...cells.values()].filter(el => el.dataset.fam === rc.dataset.fam).map(el => +el.dataset.id);
+    const n2 = ids.filter(id => owned.has(id)).length;
+    rc.textContent = `${n2}/${ids.length}`; rc.classList.toggle("full", n2 === ids.length && ids.length > 0);
   });
-  const n = pool.filter(x=>owned.has(x.id)).length;
-  $("count").textContent = `${n} / ${pool.length}`;
-  $("barFill").style.width = pool.length ? (n / pool.length * 100) + "%" : "0";
+  SECTIONS.forEach((_, si) => {
+    const ids = [...cells.values()].filter(el => el.dataset.sec == si).map(el => +el.dataset.id);
+    $("sub"+si).textContent = `${ids.filter(id => owned.has(id)).length} / ${ids.length}`;
+  });
 }
-
-// si un autre onglet modifie la collection, on se met à jour
-window.addEventListener("storage", e=>{
-  if (e.key !== STORE_KEY) return;
-  owned.clear(); load(STORE_KEY, []).forEach(i=>owned.add(i));
-  cards.forEach(x=>paint(x.el, x.id)); render();
-});
-
-render();
+updateCount();
 
 /* ---------- confirmation avant de décocher ---------- */
 let askCb = null;
-function askUncheck(id, name, card){
-  $("askImg").src = card.querySelector(".art img").src;
-  $("askName").textContent = name;
-  askCb = ()=>{
-    owned.delete(id); persist(); paint(card, id); updateCount();
-    if (prefs.show !== "all" || prefs.sort === "ownedFirst") render();
-  };
-  $("ask").classList.add("open");
-  $("askNo").focus();
+function askUncheck(id, el){
+  $("askImg").src = el.querySelector("img").src;
+  $("askName").textContent = el.getAttribute("aria-label");
+  askCb = () => { owned.delete(id); persist(); paint(el, id); updateCount(); };
+  $("ask").classList.add("open"); $("askNo").focus();
 }
 function closeAsk(){ $("ask").classList.remove("open"); askCb = null; }
-$("askYes").onclick = ()=>{ if (askCb) askCb(); closeAsk(); };
+$("askYes").onclick = () => { if (askCb) askCb(); closeAsk(); };
 $("askNo").onclick = closeAsk;
-$("ask").onclick = e=>{ if (e.target.id === "ask") closeAsk(); };
-document.addEventListener("keydown", e=>{ if (e.key === "Escape" && $("ask").classList.contains("open")) closeAsk(); });
+$("ask").onclick = e => { if (e.target.id === "ask") closeAsk(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("ask").classList.contains("open")) closeAsk(); });
 
-/* ---------- fond galaxie animé ---------- */
-{
-  const cv = document.getElementById("bg"), ctx = cv.getContext("2d");
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const SCALE = 0.4; // dessiné en demi-résolution : léger et doux
-  let W, H, stars = [];
-  const ribbons = [
-    {y:.30, amp:.16, freq:1.3, speed:.00012, w:38, col:[255,160,60],  ph:0},
-    {y:.42, amp:.20, freq:1.0, speed:.00009, w:52, col:[255,90,200],  ph:2},
-    {y:.55, amp:.14, freq:1.6, speed:.00015, w:30, col:[120,200,255], ph:4},
-    {y:.68, amp:.18, freq:.9,  speed:.00010, w:46, col:[255,140,60], ph:1},
-    {y:.20, amp:.10, freq:2.0, speed:.00018, w:22, col:[255,230,160], ph:3}
-  ];
-  function resize(){
-    W = cv.width = Math.ceil(innerWidth * SCALE);
-    H = cv.height = Math.ceil(innerHeight * SCALE);
-    stars = Array.from({length: Math.round(W*H/900)}, ()=>({
-      x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.1+.3,
-      tw: Math.random()*6.28, sp: Math.random()*.003+.001
-    }));
-  }
-  function frame(t){
-    // ciel violet / magenta
-    let g = ctx.createLinearGradient(0,0,W,H);
-    g.addColorStop(0,"#1c0748"); g.addColorStop(.45,"#4a1594"); g.addColorStop(1,"#8a2aa8");
-    ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-    // nébuleuses
-    const neb = (x,y,r,c)=>{ const n = ctx.createRadialGradient(x,y,0,x,y,r); n.addColorStop(0,c); n.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle = n; ctx.fillRect(0,0,W,H); };
-    neb(W*.15, H*.2, W*.45, "rgba(255,80,190,.30)");
-    neb(W*.85, H*.75, W*.5, "rgba(90,120,255,.28)");
-    neb(W*(.5+.1*Math.sin(t*.00005)), H*.5, W*.35, "rgba(255,140,60,.16)");
-    // rubans de lumière
-    ctx.globalCompositeOperation = "lighter";
-    ribbons.forEach(r=>{
-      for (let layer = 0; layer < 3; layer++){
-        ctx.beginPath();
-        for (let i = 0; i <= 40; i++){
-          const x = i/40 * (W*1.2) - W*.1;
-          const k = i/40*Math.PI*2*r.freq + t*r.speed*6.28 + r.ph;
-          const y = H*r.y + Math.sin(k)*H*r.amp + Math.sin(k*2.3 + r.ph)*H*r.amp*.25;
-          i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
-        }
-        const [R,G,B] = r.col;
-        ctx.strokeStyle = layer===2 ? "rgba(255,240,230,.35)" : `rgba(${R},${G},${B},${layer ? .16 : .07})`;
-        ctx.lineWidth = layer===2 ? 1 : r.w*SCALE*(layer ? .7 : 3);
-        ctx.shadowColor = `rgb(${R},${G},${B})`; ctx.shadowBlur = layer===2 ? 8 : 30;
-        ctx.stroke();
-      }
-    });
-    ctx.shadowBlur = 0;
-    // étoiles qui scintillent
-    stars.forEach(s=>{
-      const a = .35 + .65*Math.abs(Math.sin(s.tw + t*s.sp));
-      ctx.fillStyle = `rgba(255,255,255,${a})`;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
-    });
-  }
-  let last = 0;
-  function loop(t){
-    if (!document.hidden && t - last > 40){ frame(t); last = t; } // ~25 images/s
-    requestAnimationFrame(loop);
-  }
-  addEventListener("resize", ()=>{ resize(); frame(performance.now()); });
-  resize(); frame(0);
-  if (!calm) requestAnimationFrame(loop);
+/* ---------- sur téléphone : le texte des étiquettes rétrécit pour tenir en entier ---------- */
+function fitLabels(){
+  document.querySelectorAll(".lbl").forEach(l => {
+    l.style.fontSize = "";
+    if (!l.offsetWidth) return;
+    let s = parseFloat(getComputedStyle(l).fontSize);
+    while (l.scrollWidth > l.clientWidth && s > 6) { s -= 0.5; l.style.fontSize = s + "px"; }
+  });
 }
+let fitT; addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitLabels, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLabels);
+fitLabels();
+
+/* =====================================================================
+   "Mon image" : fabrique une image de la collection à partager
+   ===================================================================== */
+const COUL = { // couleurs des variantes pour l'image [haut, bas]
+  base:["#e4e9f2","#aeb7c7"], gold:["#ffe27a","#f0a81c"], candy:["#ffa8c8","#ff5c97"], galaxy:["#c3a4ff","#8a5cff"],
+  gem:["#ffffff","#c9d2e3"], holofoil:["#7ff0d9","#2bbfa0"], cube:["#9cff6a","#3bb62c"], quack:["#ffb35c","#ff6a1a"],
+  i:["#7ae8ff","#ff8fcf"], specialevent:["#c9a6ff","#9a6bff"], frozen:["#e8f7ff","#8fc8f0"]
+};
+const RCOUL = { mythic:"#ff4d5e", legendary:"#ffa630", epic:"#b45cff", rare:"#3da5ff" };
+const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+function rrect(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+
+async function makeImage(){
+  try { await document.fonts.ready; } catch(e){}
+  const CELL = 96, GAP = 10, NAME = 210, PAD = 40, ROW = CELL + 22, HEAD = 46;
+  const maxCols = Math.max(...SECTIONS.map(s => s.colonnes.length));
+  const W = PAD*2 + NAME + maxCols*(CELL+GAP) - GAP;
+  const visCols = SECTIONS.map(sec => sec.colonnes.filter(([k]) => sec.lignes.some(f => byKey.has(f+"|"+k) || soonKey.has(f+"|"+k))));
+  let H = 200;
+  SECTIONS.forEach((sec, si) => { H += 70 + HEAD + sec.lignes.length*ROW + 30; });
+  H += 50;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  // fond gris foncé
+  ctx.fillStyle = "#1b1c21"; ctx.fillRect(0, 0, W, H);
+  // titre
+  const total = [...cells.keys()], nOwned = total.filter(id => owned.has(id)).length;
+  ctx.fillStyle = "#f2f3f7"; ctx.font = "italic 400 54px Anton, Impact, sans-serif"; ctx.textBaseline = "alphabetic";
+  ctx.fillText("ESPRITS ", PAD, 92);
+  let x = PAD + ctx.measureText("ESPRITS ").width;
+  ctx.fillStyle = "#ffd84a"; ctx.fillText("FORTNITE ", x, 92); x += ctx.measureText("FORTNITE ").width;
+  ctx.fillStyle = "#f2f3f7"; ctx.fillText("DES PETITS NOOBINI", x, 92);
+  // barre de progression
+  const pct = total.length ? nOwned/total.length : 0;
+  rrect(ctx, PAD, 120, W-PAD*2-190, 16, 8); ctx.fillStyle = "#23252c"; ctx.fill();
+  const g = ctx.createLinearGradient(PAD, 0, W-PAD*2-190, 0); g.addColorStop(0, "#3dff8f"); g.addColorStop(1, "#ffd84a");
+  if (pct > 0){ rrect(ctx, PAD, 120, Math.max(16, (W-PAD*2-190)*pct), 16, 8); ctx.fillStyle = g; ctx.fill(); }
+  ctx.fillStyle = "#f2f3f7"; ctx.font = "800 30px Inter, system-ui, sans-serif"; ctx.textAlign = "right";
+  ctx.fillText(`${nOwned} / ${total.length} · ${Math.round(pct*100)}%`, W-PAD, 138); ctx.textAlign = "left";
+
+  // précharger les images des esprits (uniquement celles du site)
+  const imgs = new Map();
+  await Promise.all([...cells.entries()].map(async ([id, el]) => imgs.set(id, await loadImg(el.querySelector("img").src))));
+
+  let y = 200;
+  for (let si = 0; si < SECTIONS.length; si++){
+    const sec = SECTIONS[si], cols = visCols[si];
+    const ids = [...cells.values()].filter(el => el.dataset.sec == si).map(el => +el.dataset.id);
+    ctx.font = "italic 400 36px Anton, Impact, sans-serif"; ctx.fillStyle = "#f2f3f7";
+    ctx.fillText(sec.titre.toUpperCase(), PAD, y+36);
+    const tw = ctx.measureText(sec.titre.toUpperCase()).width;
+    ctx.font = "800 24px Inter, system-ui, sans-serif"; ctx.fillStyle = "#9aa0ae";
+    ctx.fillText(`${ids.filter(id => owned.has(id)).length} / ${ids.length}`, PAD + tw + 16, y+34);
+    y += 70;
+    // étiquettes des colonnes
+    cols.forEach(([k, l], ci) => {
+      const cx = PAD + NAME + ci*(CELL+GAP);
+      const cg = ctx.createLinearGradient(cx, y, cx, y+34); cg.addColorStop(0, COUL[k][0]); cg.addColorStop(1, COUL[k][1]);
+      rrect(ctx, cx, y, CELL, 34, 9); ctx.fillStyle = cg; ctx.fill();
+      ctx.fillStyle = "#000"; ctx.textAlign = "center";
+      let fs = 15; ctx.font = `900 ${fs}px Inter, system-ui, sans-serif`;
+      while (ctx.measureText(l.toUpperCase()).width > CELL-8 && fs > 9){ fs--; ctx.font = `900 ${fs}px Inter, system-ui, sans-serif`; }
+      ctx.fillText(l.toUpperCase(), cx + CELL/2, y + 23); ctx.textAlign = "left";
+    });
+    y += HEAD;
+    for (const f of sec.lignes){
+      // nom + point de rareté
+      const rc = RCOUL[rarity(f)] || "#3da5ff";
+      ctx.fillStyle = rc; ctx.beginPath(); ctx.arc(PAD+8, y+CELL/2, 7, 0, 7); ctx.fill();
+      ctx.fillStyle = "#f2f3f7"; ctx.font = "italic 400 28px Anton, Impact, sans-serif";
+      ctx.fillText((FAMILLES[f]||f).toUpperCase(), PAD+26, y+CELL/2+10);
+      cols.forEach(([k], ci) => {
+        const cx = PAD + NAME + ci*(CELL+GAP), e = byKey.get(f+"|"+k), s = soonKey.get(f+"|"+k);
+        if (!e && !s){ // variante qui n'existe pas
+          ctx.setLineDash([7,6]); ctx.strokeStyle = "#3b3e48"; ctx.lineWidth = 2; rrect(ctx, cx+1, y+1, CELL-2, CELL-2, 14); ctx.stroke(); ctx.setLineDash([]);
+          return;
+        }
+        if (!e){ // pas encore sorti
+          rrect(ctx, cx, y, CELL, CELL, 14); ctx.fillStyle = "#24405f"; ctx.fill();
+          ctx.fillStyle = "#cfe6ff"; ctx.font = "800 14px Inter, system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(s[3], cx+CELL/2, y+CELL/2+5); ctx.textAlign = "left";
+          return;
+        }
+        const has = owned.has(e[0]);
+        if (has){ const cg = ctx.createLinearGradient(cx, y, cx+CELL, y+CELL); cg.addColorStop(0, COUL[k][0]); cg.addColorStop(1, COUL[k][1]); ctx.fillStyle = cg; }
+        else { const cg = ctx.createLinearGradient(cx, y, cx, y+CELL); cg.addColorStop(0, "#4a5062"); cg.addColorStop(1, "#33374a"); ctx.fillStyle = cg; }
+        rrect(ctx, cx, y, CELL, CELL, 14); ctx.fill();
+        const im = imgs.get(e[0]);
+        if (im){ ctx.globalAlpha = has ? 1 : .55; ctx.drawImage(im, cx+8, y+8, CELL-16, CELL-16); ctx.globalAlpha = 1; }
+        if (has){
+          ctx.save(); ctx.shadowColor = "#39ff14"; ctx.shadowBlur = 12; ctx.strokeStyle = "#39ff14"; ctx.lineWidth = 4;
+          rrect(ctx, cx+2, y+2, CELL-4, CELL-4, 13); ctx.stroke(); ctx.restore();
+          ctx.fillStyle = "#39ff14"; ctx.beginPath(); ctx.arc(cx+CELL-14, y+14, 9, 0, 7); ctx.fill();
+          ctx.strokeStyle = "#053300"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.beginPath(); ctx.moveTo(cx+CELL-18.5, y+14); ctx.lineTo(cx+CELL-15, y+17.5); ctx.lineTo(cx+CELL-9.5, y+10.5); ctx.stroke();
+        }
+      });
+      y += ROW;
+    }
+    y += 30;
+  }
+  ctx.fillStyle = "#6c7180"; ctx.font = "700 18px Inter, system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(location.host ? location.host + location.pathname.replace(/index\.html$/, "") : "Esprits Fortnite des petits Noobini", W/2, H-24);
+  ctx.textAlign = "left";
+  return new Promise(res => cv.toBlob(res, "image/png"));
+}
+
+let shotBlob = null, shotUrl = null;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2000); }
+const shotFile = () => new File([shotBlob], "ma-collection-esprits.png", { type: "image/png" });
+$("shotBtn").onclick = async () => {
+  $("shotBtn").disabled = true; $("shotBtn").textContent = "⏳ Création…";
+  try {
+    shotBlob = await makeImage();
+    if (shotUrl) URL.revokeObjectURL(shotUrl);
+    shotUrl = URL.createObjectURL(shotBlob);
+    $("shotImg").src = shotUrl;
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [shotFile()] }));
+    const touch = matchMedia("(pointer:coarse)").matches;
+    $("shotSave").hidden = !canShare;                      // téléphone : menu de partage -> "Enregistrer l'image"
+    $("shotCopy").hidden = touch || !(navigator.clipboard && window.ClipboardItem);
+    $("shotDl").hidden = false;
+    $("shot").classList.add("open");
+  } catch(e){ toast("Oups, l'image n'a pas pu être créée"); }
+  $("shotBtn").disabled = false; $("shotBtn").textContent = "📸 Mon image";
+};
+$("shotSave").onclick = async () => {
+  try { await navigator.share({ files: [shotFile()], title: "Ma collection d'esprits" }); }
+  catch(e){ if (e && e.name !== "AbortError") toast("Appuie longuement sur l'image pour l'enregistrer"); }
+};
+$("shotCopy").onclick = async () => {
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": shotBlob })]); toast("Image copiée ! Colle-la sur Discord avec Ctrl+V"); }
+  catch(e){ toast("Copie impossible ici, utilise Télécharger"); }
+};
+$("shotDl").onclick = () => {
+  const a = document.createElement("a"); a.href = shotUrl; a.download = "ma-collection-esprits.png";
+  document.body.appendChild(a); a.click(); a.remove();
+};
+$("shotClose").onclick = () => $("shot").classList.remove("open");
+$("shot").onclick = e => { if (e.target.id === "shot") $("shot").classList.remove("open"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("shot").classList.remove("open"); });
+
+/* si un autre onglet modifie la collection, on se met à jour */
+window.addEventListener("storage", e => {
+  if (e.key !== STORE_KEY) return;
+  owned.clear(); load(STORE_KEY, []).forEach(i => owned.add(i));
+  cells.forEach((el, id) => paint(el, id)); updateCount();
+});
 </script>
 </body>
 </html>
